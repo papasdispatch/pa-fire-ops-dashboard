@@ -6,6 +6,7 @@ import {
   Popup,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { INCIDENTS_URL } from "./services/wildfireService";
 
 function StatCard({ title, value }) {
   return (
@@ -39,10 +40,8 @@ function App() {
   const [showPAOnly, setShowPAOnly] = useState(false);
 
   useEffect(() => {
-    const url =
-      "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/USA_Wildfires_v1/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson";
 
-    fetch(url)
+    fetch(INCIDENTS_URL)
       .then((response) => response.json())
       .then((data) => {
         setFires(data.features || []);
