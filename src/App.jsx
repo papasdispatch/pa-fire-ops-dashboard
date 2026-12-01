@@ -57,6 +57,26 @@ function App() {
     )
   : fires;
 
+const paFires = fires.filter(
+  (fire) => fire.properties?.POOState === "PA"
+);
+
+const totalAcres = displayedFires.reduce(
+  (sum, fire) => sum + (Number(fire.properties?.DailyAcres) || 0),
+  0
+);
+
+const largestFire =
+  displayedFires.length > 0
+    ? displayedFires.reduce(
+        (largest, fire) =>
+          (Number(fire.properties?.DailyAcres) || 0) >
+          (Number(largest?.properties?.DailyAcres) || 0)
+            ? fire
+            : largest
+      )
+    : null;
+
   return (
     <div
       style={{
@@ -96,19 +116,41 @@ function App() {
     alignItems: "center",
   }}
 >
-  <StatCard
-  title="Active Fires (US)"
+
+<StatCard
+  title="Displayed Fires"
   value={displayedFires.length}
 />
 
 <StatCard
-  title="Active Fires (PA)"
+  title="PA Fires"
+  value={paFires.length}
+/>
+
+
+<StatCard
+  title="Total Acres"
+  value={Math.round(totalAcres).toLocaleString()}
+/>
+
+<StatCard
+  title="Largest Fire"
   value={
-    fires.filter(
-      fire => fire.properties?.POOState === "PA"
-    ).length
+    largestFire?.properties?.IncidentName || "--"
   }
 />
+
+<StatCard
+  title="Largest Fire Acres"
+  value={
+    largestFire?.properties?.DailyAcres
+      ? Math.round(
+          largestFire.properties.DailyAcres
+        ).toLocaleString()
+      : "--"
+  }
+/>
+
 
   <button
     onClick={() => setShowPAOnly(!showPAOnly)}
