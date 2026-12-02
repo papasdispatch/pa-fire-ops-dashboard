@@ -71,7 +71,7 @@ function MapEvents({ onMapChange }) {
 }
 function App() {
   const [fires, setFires] = useState([]);
-  const [perimeters, setPerimeters] = useState([]);
+  const [perimeterGeoJson, setPerimeterGeoJson] = useState(null);
   const [selectedFire, setSelectedFire] = useState(null);
   const [showPAOnly, setShowPAOnly] = useState(false);
   const [showIncidents, setShowIncidents] = useState(true);
@@ -95,6 +95,11 @@ function App() {
         console.log("Perimeter data:", data);
         console.log("Perimeter count:", data.features?.length);
         console.log("First perimeter:", data.features?.[0]);
+        
+console.log(
+  "First perimeter coordinates:",
+  data.features?.[0]?.geometry?.coordinates?.[0]?.[0]
+);
 
         setPerimeters(data.features || []);
       })
@@ -130,7 +135,10 @@ function App() {
         )
       : null;
 
-  const visiblePerimeters = perimeters;
+  
+const visiblePerimeters =
+  perimeterGeoJson?.features || [];
+
 
   return (
     <div
@@ -272,8 +280,10 @@ function App() {
 
         <div style={{ flex: 1 }}>
           <MapContainer
-            center={[40.5, -78.5]}
-            zoom={5}
+            
+center={[35.707643, -101.56137]}
+  zoom={13}
+
             style={{
               height: "100%",
               width: "100%",
