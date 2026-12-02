@@ -3,14 +3,12 @@ import {
   MapContainer,
   TileLayer,
   Marker,
-  GeoJSON,
-  useMapEvents,
 } from "react-leaflet";
+
 import "leaflet/dist/leaflet.css";
 
 import {
   INCIDENTS_URL,
-  PERIMETERS_URL,
 } from "./services/wildfireService";
 
 function StatCard({ title, value }) {
@@ -46,38 +44,13 @@ function StatCard({ title, value }) {
   );
 }
 
-function MapEvents({ onMapChange }) {
-  useMapEvents({
-    moveend: (e) => {
-      const map = e.target;
-
-      onMapChange({
-        bounds: map.getBounds(),
-        zoom: map.getZoom(),
-      });
-    },
-
-    zoomend: (e) => {
-      const map = e.target;
-
-      onMapChange({
-        bounds: map.getBounds(),
-        zoom: map.getZoom(),
-      });
-    },
-  });
-
-  return null;
-}
 function App() {
   const [fires, setFires] = useState([]);
-  const [perimeterGeoJson, setPerimeterGeoJson] = useState(null);
   const [selectedFire, setSelectedFire] = useState(null);
+
   const [showPAOnly, setShowPAOnly] = useState(false);
   const [showIncidents, setShowIncidents] = useState(true);
   const [showPerimeters, setShowPerimeters] = useState(true);
-  const [mapZoom, setMapZoom] = useState(5);
-  const [mapBounds, setMapBounds] = useState(null);
 
   useEffect(() => {
     fetch(INCIDENTS_URL)
@@ -86,59 +59,48 @@ function App() {
         setFires(data.features || []);
       })
       .catch((error) =>
-        console.error("Error loading incidents:", error)
+        console.error(
+          "Error loading incidents:",
+          error
+        )
       );
-
-    fetch(PERIMETERS_URL)
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("Perimeter data:", data);
-        console.log("Perimeter count:", data.features?.length);
-        console.log("First perimeter:", data.features?.[0]);
-        
-console.log(
-  "First perimeter coordinates:",
-  data.features?.[0]?.geometry?.coordinates?.[0]?.[0]
-);
-
-        setPerimeters(data.features || []);
-      })
-      .catch((error) =>
-        console.error("Error loading perimeters:", error)
-      );
-
   }, []);
 
   const displayedFires = showPAOnly
     ? fires.filter(
-        (fire) => fire.properties?.POOState === "PA"
+        (fire) =>
+          fire.properties?.POOState === "PA"
       )
     : fires;
 
   const paFires = fires.filter(
-    (fire) => fire.properties?.POOState === "PA"
+    (fire) =>
+      fire.properties?.POOState === "PA"
   );
 
   const totalAcres = displayedFires.reduce(
     (sum, fire) =>
-      sum + (Number(fire.properties?.DailyAcres) || 0),
+      sum +
+      (Number(
+        fire.properties?.DailyAcres
+      ) || 0),
     0
   );
 
   const largestFire =
     displayedFires.length > 0
-      ? displayedFires.reduce((largest, fire) =>
-          (Number(fire.properties?.DailyAcres) || 0) >
-          (Number(largest?.properties?.DailyAcres) || 0)
-            ? fire
-            : largest
+      ? displayedFires.reduce(
+          (largest, fire) =>
+            (Number(
+              fire.properties?.DailyAcres
+            ) || 0) >
+            (Number(
+              largest?.properties?.DailyAcres
+            ) || 0)
+              ? fire
+              : largest
         )
       : null;
-
-  
-const visiblePerimeters =
-  perimeterGeoJson?.features || [];
-
 
   return (
     <div
@@ -148,8 +110,6 @@ const visiblePerimeters =
         flexDirection: "column",
       }}
     >
-      {/* Header */}
-
       <header
         style={{
           backgroundColor: "#1f2937",
@@ -170,8 +130,6 @@ const visiblePerimeters =
           Situational Awareness • Active Incidents
         </div>
       </header>
-
-      {/* KPI Cards */}
 
       <div
         style={{
@@ -194,36 +152,32 @@ const visiblePerimeters =
 
         <StatCard
           title="Total Acres"
-          value={Math.round(totalAcres).toLocaleString()}
+          value={Math.round(
+            totalAcres
+          ).toLocaleString()}
         />
 
         <StatCard
           title="Largest Fire"
           value={
-            largestFire?.properties?.IncidentName ||
-            "--"
+            largestFire?.properties
+              ?.IncidentName || "--"
           }
         />
 
         <StatCard
           title="Largest Fire Acres"
           value={
-            largestFire?.properties?.DailyAcres
+            largestFire?.properties
+              ?.DailyAcres
               ? Math.round(
-                  largestFire.properties.DailyAcres
+                  largestFire.properties
+                    .DailyAcres
                 ).toLocaleString()
               : "--"
           }
         />
-
-        <StatCard
-          title="Visible Perimeters"
-          value={visiblePerimeters.length}
-        />
-
       </div>
-
-      {/* Controls */}
 
       <div
         style={{
@@ -232,6 +186,7 @@ const visiblePerimeters =
           borderBottom: "1px solid #ddd",
           display: "flex",
           gap: "20px",
+          alignItems: "center",
         }}
       >
         <label>
@@ -239,7 +194,9 @@ const visiblePerimeters =
             type="checkbox"
             checked={showIncidents}
             onChange={() =>
-              setShowIncidents(!showIncidents)
+              setShowIncidents(
+                !showIncidents
+              )
             }
           />{" "}
           Active Incidents
@@ -250,25 +207,38 @@ const visiblePerimeters =
             type="checkbox"
             checked={showPerimeters}
             onChange={() =>
-              setShowPerimeters(!showPerimeters)
+              setShowPerimeters(
+                !showPerimeters
+              )
             }
           />{" "}
           Fire Perimeters
         </label>
 
-        <label>
-          <input
-            type="checkbox"
-            checked={showPAOnly}
-            onChange={() =>
-              setShowPAOnly(!showPAOnly)
-            }
-          />{" "}
-          PA Only
-        </label>
+        <button
+          onClick={() =>
+            setShowPAOnly(!showPAOnly)
+          }
+          style={{
+            padding: "8px 14px",
+            borderRadius: "6px",
+            border: "1px solid #ccc",
+            cursor: "pointer",
+            backgroundColor:
+              showPAOnly
+                ? "#dc2626"
+                : "white",
+            color:
+              showPAOnly
+                ? "white"
+                : "black",
+            fontWeight: "bold",
+          }}
+        >
+          PA Only:{" "}
+          {showPAOnly ? "ON" : "OFF"}
+        </button>
       </div>
-
-      {/* Main Layout */}
 
       <div
         style={{
@@ -276,14 +246,10 @@ const visiblePerimeters =
           display: "flex",
         }}
       >
-        {/* Map */}
-
         <div style={{ flex: 1 }}>
           <MapContainer
-            
-center={[35.707643, -101.56137]}
-  zoom={13}
-
+            center={[40.5, -78.5]}
+            zoom={5}
             style={{
               height: "100%",
               width: "100%",
@@ -293,120 +259,120 @@ center={[35.707643, -101.56137]}
               attribution="&copy; OpenStreetMap contributors"
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <MapEvents
-              onMapChange={({ bounds, zoom }) => {
-              setMapBounds(bounds);
-              setMapZoom(zoom);
-              }}
-            />
-            {showPerimeters && (
-              <GeoJSON
-                data={{
-                  type: "FeatureCollection",
-                  features: visiblePerimeters,
-                }}
-                style={() => ({
-  color: "#FF00FF",
-  weight: 5,
-  fillColor: "#FF00FF",
-  fillOpacity: 0.7,
-})}
-                onEachFeature={(feature, layer) => {
-                  layer.on({
-                    click: () =>
-                      setSelectedFire({
-                        properties: feature.properties,
-                      }),
-                  });
-                }}
-              />
-            )}
 
             {showIncidents &&
-              displayedFires.map((fire, index) => {
-                const coords =
-                  fire.geometry?.coordinates;
+              displayedFires.map(
+                (fire, index) => {
+                  const coords =
+                    fire.geometry
+                      ?.coordinates;
 
-                if (!coords) return null;
+                  if (!coords) {
+                    return null;
+                  }
 
-                return (
-                  <Marker
-                    key={index}
-                    position={[
-                      coords[1],
-                      coords[0],
-                    ]}
-                    eventHandlers={{
-                      click: () =>
-                        setSelectedFire(fire),
-                    }}
-                  />
-                );
-              })}
+                  return (
+                    <Marker
+                      key={index}
+                      position={[
+                        coords[1],
+                        coords[0],
+                      ]}
+                      eventHandlers={{
+                        click: () =>
+                          setSelectedFire(
+                            fire
+                          ),
+                      }}
+                    />
+                  );
+                }
+              )}
           </MapContainer>
         </div>
-
-        {/* Details Panel */}
 
         <div
           style={{
             width: "350px",
             padding: "15px",
-            backgroundColor: "#f9fafb",
-            borderLeft: "1px solid #ddd",
+            backgroundColor:
+              "#f9fafb",
+            borderLeft:
+              "1px solid #ddd",
             overflowY: "auto",
           }}
         >
           <h2>Incident Details</h2>
 
           {!selectedFire && (
-            <p>Select a fire on the map.</p>
+            <p>
+              Select a fire on the map.
+            </p>
           )}
 
           {selectedFire && (
             <>
               <p>
                 <strong>Name:</strong>{" "}
-                {selectedFire.properties
-                  ?.IncidentName || "Unknown"}
+                {
+                  selectedFire
+                    .properties
+                    ?.IncidentName
+                }
               </p>
 
               <p>
-                <strong>Incident ID:</strong>{" "}
-                {selectedFire.properties
-                  ?.UniqueFireIdentifier ||
-                  "Not Available"}
+                <strong>
+                  Incident ID:
+                </strong>{" "}
+                {
+                  selectedFire
+                    .properties
+                    ?.UniqueFireIdentifier
+                }
               </p>
 
               <p>
-                <strong>Type:</strong>{" "}
-                {selectedFire.properties
-                  ?.IncidentTypeCategory ||
-                  selectedFire.properties
-                    ?.FeatureCategory ||
-                  "Unknown"}
+                <strong>
+                  Type:
+                </strong>{" "}
+                {
+                  selectedFire
+                    .properties
+                    ?.IncidentTypeCategory
+                }
               </p>
 
               <p>
-                <strong>State:</strong>{" "}
-                {selectedFire.properties
-                  ?.POOState || "Unknown"}
+                <strong>
+                  State:
+                </strong>{" "}
+                {
+                  selectedFire
+                    .properties
+                    ?.POOState
+                }
               </p>
 
               <p>
-                <strong>County:</strong>{" "}
-                {selectedFire.properties
-                  ?.POOCounty || "Unknown"}
+                <strong>
+                  County:
+                </strong>{" "}
+                {
+                  selectedFire
+                    .properties
+                    ?.POOCounty
+                }
               </p>
 
               <p>
-                <strong>Acres:</strong>{" "}
+                <strong>
+                  Acres:
+                </strong>{" "}
                 {(
-                  selectedFire.properties
-                    ?.DailyAcres ||
-                  selectedFire.properties
-                    ?.GISAcres ||
-                  0
+                  selectedFire
+                    .properties
+                    ?.DailyAcres || 0
                 ).toLocaleString()}
               </p>
             </>
