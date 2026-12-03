@@ -362,7 +362,7 @@ function App() {
     (p) =>
       p.geometry?.rings?.length > 0
   )
-  .slice(0, 2)
+  .slice(0, 50)
   .map((perimeter, index) => (
     <Polygon
       key={index}
