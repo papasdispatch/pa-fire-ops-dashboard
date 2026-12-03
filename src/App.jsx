@@ -69,13 +69,13 @@ function App() {
   const displayedFires = showPAOnly
     ? fires.filter(
         (fire) =>
-          fire.properties?.POOState === "PA"
+          fire.properties?.POOState === "US-PA"
       )
     : fires;
 
   const paFires = fires.filter(
     (fire) =>
-      fire.properties?.POOState === "PA"
+      fire.properties?.POOState === "US-PA"
   );
 
   const totalAcres = displayedFires.reduce(
