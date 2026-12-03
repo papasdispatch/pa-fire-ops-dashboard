@@ -3,12 +3,15 @@ import {
   MapContainer,
   TileLayer,
   Marker,
+  Polygon,
+  useMapEvents,
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
 
 import {
   INCIDENTS_URL,
+  getPerimetersForExtent,
 } from "./services/wildfireService";
 
 function StatCard({ title, value }) {
@@ -44,13 +47,40 @@ function StatCard({ title, value }) {
   );
 }
 
+function MapEvents({ onMapChange }) {
+  useMapEvents({
+    moveend: (e) => {
+      const map = e.target;
+
+      onMapChange({
+        bounds: map.getBounds(),
+        zoom: map.getZoom(),
+      });
+    },
+
+    zoomend: (e) => {
+      const map = e.target;
+
+      onMapChange({
+        bounds: map.getBounds(),
+        zoom: map.getZoom(),
+      });
+    },
+  });
+
+  return null;
+}
+
 function App() {
   const [fires, setFires] = useState([]);
   const [selectedFire, setSelectedFire] = useState(null);
-
+  const [visiblePerimeterCount, setVisiblePerimeterCount] = useState(0);
+  const [perimeters, setPerimeters] = useState([]);
   const [showPAOnly, setShowPAOnly] = useState(false);
   const [showIncidents, setShowIncidents] = useState(true);
   const [showPerimeters, setShowPerimeters] = useState(true);
+  const [mapBounds, setMapBounds] = useState(null);
+  const [mapZoom, setMapZoom] = useState(5);
 
   useEffect(() => {
     fetch(INCIDENTS_URL)
@@ -65,6 +95,38 @@ function App() {
         )
       );
   }, []);
+
+  useEffect(() => {
+    if (!mapBounds) {
+      return;
+    }
+
+    if (mapZoom < 8) {
+      setVisiblePerimeterCount(0);
+      setPerimeters([]);
+      return;
+    }
+
+    getPerimetersForExtent(mapBounds)
+      .then((data) => {
+        setPerimeters(data.features || []);
+        console.log(
+          "First loaded perimeter:",
+          data.features?.[0]
+        );
+        setVisiblePerimeterCount(
+          data.features?.length || 0
+        );
+      })
+      .catch((error) => {
+        console.error(
+          "Error loading perimeters:",
+          error
+        );
+
+      setVisiblePerimeterCount(0);
+    });
+}, [mapBounds, mapZoom]);
 
   const displayedFires = showPAOnly
     ? fires.filter(
@@ -177,6 +239,34 @@ function App() {
               : "--"
           }
         />
+
+        <StatCard
+          title="Zoom Level"
+          value={mapZoom}
+        />
+
+        <StatCard
+          title="Visible Perimeters"
+          value={visiblePerimeterCount}
+        />
+
+        <StatCard
+          title="Perimeter Features"
+          value={perimeters.length}
+        />
+
+        <StatCard
+          title="First Rings"
+          value={
+            perimeters[0]?.geometry?.rings?.length || 0
+          }
+        />
+
+        <StatCard
+          title="Bounds Loaded"
+          value={mapBounds ? "Yes" : "No"}
+        />
+
       </div>
 
       <div
@@ -256,10 +346,38 @@ function App() {
             }}
           >
             <TileLayer
-              attribution="&copy; OpenStreetMap contributors"
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution="Tiles © Esri"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
             />
 
+            <MapEvents
+              onMapChange={({ bounds, zoom }) => {
+                setMapBounds(bounds);
+                setMapZoom(zoom);
+              }}
+            />
+
+            {perimeters
+  .filter(
+    (p) =>
+      p.geometry?.rings?.length > 0
+  )
+  .slice(0, 2)
+  .map((perimeter, index) => (
+    <Polygon
+      key={index}
+      positions={
+        perimeter.geometry.rings[0].map(
+          ([lng, lat]) => [lat, lng]
+        )
+      }
+      pathOptions={{
+        color: "magenta",
+        weight: 3,
+        fillOpacity: 0.2,
+      }}
+    />
+  ))}
             {showIncidents &&
               displayedFires.map(
                 (fire, index) => {
