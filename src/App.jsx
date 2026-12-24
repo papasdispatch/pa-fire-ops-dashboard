@@ -341,7 +341,7 @@ function App() {
       p.geometry?.rings?.length > 0
   )
   .map((perimeter, index) => (
-    <Polygon
+<Polygon
   key={index}
   positions={
     perimeter.geometry.rings[0].map(
@@ -359,6 +359,12 @@ function App() {
         : "#FFBEBE",
     weight: 1,
     fillOpacity: 0.74,
+  }}
+  eventHandlers={{
+    click: () =>
+      setSelectedFire({
+        properties: perimeter.attributes,
+      }),
   }}
 />
   ))}
@@ -413,72 +419,52 @@ function App() {
           )}
 
           {selectedFire && (
-            <>
-              <p>
-                <strong>Name:</strong>{" "}
-                {
-                  selectedFire
-                    .properties
-                    ?.IncidentName
-                }
-              </p>
+  <>
+    <p>
+      <strong>Name:</strong>{" "}
+      {selectedFire.properties?.IncidentName ||
+        selectedFire.properties?.attr_IncidentName ||
+        "--"}
+    </p>
 
-              <p>
-                <strong>
-                  Incident ID:
-                </strong>{" "}
-                {
-                  selectedFire
-                    .properties
-                    ?.UniqueFireIdentifier
-                }
-              </p>
+    <p>
+      <strong>Incident ID:</strong>{" "}
+      {selectedFire.properties?.UniqueFireIdentifier ||
+        selectedFire.properties?.attr_UniqueFireIdentifier ||
+        "--"}
+    </p>
 
-              <p>
-                <strong>
-                  Type:
-                </strong>{" "}
-                {
-                  selectedFire
-                    .properties
-                    ?.IncidentTypeCategory
-                }
-              </p>
+    <p>
+      <strong>Type:</strong>{" "}
+      {selectedFire.properties?.IncidentTypeCategory ||
+        selectedFire.properties?.attr_IncidentTypeCategory ||
+        "--"}
+    </p>
 
-              <p>
-                <strong>
-                  State:
-                </strong>{" "}
-                {
-                  selectedFire
-                    .properties
-                    ?.POOState
-                }
-              </p>
+    <p>
+      <strong>State:</strong>{" "}
+      {selectedFire.properties?.POOState ||
+        selectedFire.properties?.attr_POOState ||
+        "--"}
+    </p>
 
-              <p>
-                <strong>
-                  County:
-                </strong>{" "}
-                {
-                  selectedFire
-                    .properties
-                    ?.POOCounty
-                }
-              </p>
+    <p>
+      <strong>County:</strong>{" "}
+      {selectedFire.properties?.POOCounty ||
+        selectedFire.properties?.attr_POOCounty ||
+        "--"}
+    </p>
 
-              <p>
-                <strong>
-                  Acres:
-                </strong>{" "}
-                {(
-                  selectedFire
-                    .properties
-                    ?.DailyAcres || 0
-                ).toLocaleString()}
-              </p>
-            </>
-          )}
+    <p>
+      <strong>Acres:</strong>{" "}
+      {(
+        selectedFire.properties?.DailyAcres ||
+        selectedFire.properties?.attr_CalculatedAcres ||
+        0
+      ).toLocaleString()}
+    </p>
+  </>
+)}
         </div>
       </div>
     </div>
