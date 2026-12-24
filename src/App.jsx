@@ -342,18 +342,25 @@ function App() {
   )
   .map((perimeter, index) => (
     <Polygon
-      key={index}
-      positions={
-        perimeter.geometry.rings[0].map(
-          ([lng, lat]) => [lat, lng]
-        )
-      }
-      pathOptions={{
-        color: "magenta",
-        weight: 3,
-        fillOpacity: 0.2,
-      }}
-    />
+  key={index}
+  positions={
+    perimeter.geometry.rings[0].map(
+      ([lng, lat]) => [lat, lng]
+    )
+  }
+  pathOptions={{
+    color:
+      perimeter.attributes?.attr_IncidentTypeCategory === "RX"
+        ? "#FFAA00"
+        : "#FF0000",
+    fillColor:
+      perimeter.attributes?.attr_IncidentTypeCategory === "RX"
+        ? "#FFEBAF"
+        : "#FFBEBE",
+    weight: 1,
+    fillOpacity: 0.74,
+  }}
+/>
   ))}
             {showIncidents &&
               displayedFires.map(
