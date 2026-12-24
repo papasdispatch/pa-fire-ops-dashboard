@@ -194,80 +194,58 @@ function App() {
       </header>
 
       <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "12px",
-          padding: "12px",
-          backgroundColor: "#f3f4f6",
-        }}
-      >
-        <StatCard
-          title="Displayed Fires"
-          value={displayedFires.length}
-        />
+  style={{
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "12px",
+    padding: "12px",
+    backgroundColor: "#f3f4f6",
+  }}
+>
+  <StatCard
+    title="Displayed Fires"
+    value={displayedFires.length}
+  />
 
-        <StatCard
-          title="PA Fires"
-          value={paFires.length}
-        />
+  <StatCard
+    title="PA Fires"
+    value={paFires.length}
+  />
 
-        <StatCard
-          title="Total Acres"
-          value={Math.round(
-            totalAcres
-          ).toLocaleString()}
-        />
+  <StatCard
+    title="Total Acres"
+    value={Math.round(
+      totalAcres
+    ).toLocaleString()}
+  />
 
-        <StatCard
-          title="Largest Fire"
-          value={
-            largestFire?.properties
-              ?.IncidentName || "--"
-          }
-        />
+  <StatCard
+    title="Largest Fire"
+    value={
+      largestFire?.properties
+        ?.IncidentName || "--"
+    }
+  />
 
-        <StatCard
-          title="Largest Fire Acres"
-          value={
-            largestFire?.properties
-              ?.DailyAcres
-              ? Math.round(
-                  largestFire.properties
-                    .DailyAcres
-                ).toLocaleString()
-              : "--"
-          }
-        />
+  <StatCard
+    title="Largest Fire Acres"
+    value={
+      largestFire?.properties
+        ?.DailyAcres
+        ? Math.round(
+            largestFire.properties
+              .DailyAcres
+          ).toLocaleString()
+        : "--"
+    }
+  />
 
-        <StatCard
-          title="Zoom Level"
-          value={mapZoom}
-        />
+  <StatCard
+    title="Visible Perimeters"
+    value={visiblePerimeterCount}
+  />
+</div>
 
-        <StatCard
-          title="Visible Perimeters"
-          value={visiblePerimeterCount}
-        />
-
-        <StatCard
-          title="Perimeter Features"
-          value={perimeters.length}
-        />
-
-        <StatCard
-          title="First Rings"
-          value={
-            perimeters[0]?.geometry?.rings?.length || 0
-          }
-        />
-
-        <StatCard
-          title="Bounds Loaded"
-          value={mapBounds ? "Yes" : "No"}
-        />
-
-      </div>
 
       <div
         style={{
@@ -362,7 +340,6 @@ function App() {
     (p) =>
       p.geometry?.rings?.length > 0
   )
-
   .map((perimeter, index) => (
     <Polygon
       key={index}
